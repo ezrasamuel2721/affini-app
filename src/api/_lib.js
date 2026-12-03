@@ -8,7 +8,7 @@ function dec(v){const [iv,tag,data]=String(v).split(".");const key=crypto.create
 const blank=()=>({users:[],ads:[],payments:[],events:[],settings:{siteName:"Affini",currency:"ETB"},updatedAt:new Date().toISOString()});
 async function state(){try{const r=await get(PATH,{access:"public",useCache:false});const t=await new Response(r.stream).text();return dec(t)}catch(e){const s=blank();try{await put(PATH,enc(s),{access:"public",allowOverwrite:true,contentType:"text/plain"})}catch(_){}return s}}
 async function save(s){s.updatedAt=new Date().toISOString();await put(PATH,enc(s),{access:"public",allowOverwrite:true,contentType:"text/plain"});return s}
-function json(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data))}
+function cors(req,res){const o=req.headers.origin||"";if(o==="https://affini-admin-ezrasamuel2721-8079.vercel.app"||o==="https://affini-admin-g3hhspc5i-ezrasamuel2721-8079.vercel.app"){res.setHeader("Access-Control-Allow-Origin",o);res.setHeader("Access-Control-Allow-Credentials","true");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Access-Control-Allow-Methods","GET,POST,OPTIONS")}}\nfunction json(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data))}
 async function body(req){return new Promise((resolve,reject)=>{let x="";req.on("data",c=>x+=c);req.on("end",()=>{try{resolve(x?JSON.parse(x):{})}catch(e){reject(e)}});req.on("error",reject)})}
 function id(p){return p+crypto.randomBytes(8).toString("hex")}
 function hash(p){return crypto.createHash("sha256").update(String(p)).digest("hex")}
@@ -19,4 +19,4 @@ function session(req){const h=req.headers.cookie||"";const m=h.match(new RegExp(
 function currentUser(s,req){const ss=session(req);return ss&&s.users.find(u=>u.id===ss.id)||null}
 function admin(req){const ss=session(req);return !!ss&&ss.role==="admin"}
 function event(s,type,data){s.events.push({id:id("evt_"),type,...data,at:new Date().toISOString()});if(s.events.length>1000)s.events=s.events.slice(-1000)}
-module.exports={CATS,PLANS,state,save,json,body,id,hash,safeUser,cookie,token,session,currentUser,admin,event};
+module.exports={CATS,PLANS,state,save,json,cors,body,id,hash,safeUser,cookie,token,session,currentUser,admin,event};
