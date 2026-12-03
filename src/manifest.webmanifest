@@ -1,0 +1,21 @@
+{
+  "name": "Affini — Sidama Local Discovery",
+  "short_name": "Affini",
+  "description": "Discover trusted organizations, businesses, services and opportunities across Sidama.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/#discover",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#087653",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/affini-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
