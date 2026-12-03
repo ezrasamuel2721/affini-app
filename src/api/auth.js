@@ -1,5 +1,5 @@
-const {state,save,json,body,id,hash,safeUser,cookie,token,session,event}=require("./_lib");
-module.exports=async(req,res)=>{try{if(req.method!=="POST")return json(res,405,{error:"Method not allowed"});const b=await body(req),s=await state();
+const {state,save,json,cors,body,id,hash,safeUser,cookie,token,session,event}=require("./_lib");
+module.exports=async(req,res)=>{try{cors(req,res);if(req.method==="OPTIONS"){res.statusCode=204;return res.end()}if(req.method!=="POST")return json(res,405,{error:"Method not allowed"});const b=await body(req),s=await state();
 if(b.action==="me"){const ss=session(req),u=ss&&s.users.find(x=>x.id===ss.id);return json(res,200,{user:safeUser(u)||null})}
 if(b.action==="logout"){res.setHeader("Set-Cookie",cookie("",0));return json(res,200,{ok:true})}
 if(b.action==="signup"){const name=String(b.name||"").trim(),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");if(name.length<2||!email.includes("@")||password.length<8)return json(res,400,{error:"Name, valid email and 8+ character password are required"});if(s.users.some(u=>u.email===email))return json(res,409,{error:"Account already exists"});const u={id:id("usr_"),name,email,password:hash(password),role:"user",status:"active",createdAt:new Date().toISOString()};s.users.push(u);event(s,"signup",{userId:u.id});await save(s);res.setHeader("Set-Cookie",cookie(token(u),604800));return json(res,201,{user:safeUser(u)})}
