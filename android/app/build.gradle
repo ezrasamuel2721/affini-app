@@ -30,7 +30,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            if (System.getenv("AFFINI_KEYSTORE_PATH")) {
+            if (System.getenv("AFFINI_KEYSTORE_PASSWORD") && System.getenv("AFFINI_KEY_ALIAS") && System.getenv("AFFINI_KEY_PASSWORD")) {
                 signingConfig signingConfigs.release
             }
         }
