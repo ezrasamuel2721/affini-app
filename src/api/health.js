@@ -1,1 +1,1 @@
-const {json}=require("./_lib");module.exports=(req,res)=>json(res,200,{ok:true,service:"affini",time:new Date().toISOString()})
+const {json}=require("./_lib");module.exports=async(req,res)=>json(res,200,{ok:true,service:"affini",time:new Date().toISOString()});
