@@ -1,8 +1,44 @@
-const CATS=[['government','Government','Moottimma','🏛️'],['private','Private organizations','Huurate uurrisate','🏢'],['business','Business','Moottimma','💼'],['health','Health','Fayyimma','🩺'],['education','Education','Barnoota','🎓'],['food','Food & restaurants','Maashsha nna restorante','🍽️'],['hotel','Hotels & tourism','Hotela nna turismi','🏨'],['automotive','Cars & automotive','Oto nna motora','🚗'],['realestate','Housing & real estate','Mani nna qabeenya','🏠'],['agriculture','Agriculture','Hulchimmanna','🌱'],['coffee','Coffee','Buna','☕'],['construction','Construction','Ijaarshsha','🏗️'],['jobs','Jobs & professions','Ooso nna ogga','💼'],['technology','IT & technology','IT nna teknolooji','💻'],['legal','Legal services','Seera owaante','⚖️'],['transport','Transport','Garbaama','🚌'],['manufacturing','Manufacturing & supply','Uurrisate nna soorimma','🏭'],['other','Other','Hara','•••']];
+const CATS=[
+ ['government','Government','Moottimma','መንግሥት','🏛️'],
+ ['private','Private organizations','Huurate uurrisate','የግል ድርጅቶች','🏢'],
+ ['business','Business','Moottimma','ንግድ','💼'],
+ ['health','Health','Fayyimma','ጤና','🩺'],
+ ['education','Education','Barnoota','ትምህርት','🎓'],
+ ['food','Food & restaurants','Maashsha nna restorante','ምግብ እና ሬስቶራንት','🍽️'],
+ ['hotel','Hotels & tourism','Hotela nna turismi','ሆቴል እና ቱሪዝም','🏨'],
+ ['automotive','Cars & automotive','Oto nna motora','መኪና እና አውቶሞቲቭ','🚗'],
+ ['realestate','Housing & real estate','Mani nna qabeenya','ቤት እና ሪል እስቴት','🏠'],
+ ['agriculture','Agriculture','Hulchimmanna','ግብርና','🌱'],
+ ['coffee','Coffee','Buna','ቡና','☕'],
+ ['construction','Construction','Ijaarshsha','ግንባታ','🏗️'],
+ ['jobs','Jobs & professions','Ooso nna ogga','ሥራ እና ሙያ','💼'],
+ ['technology','IT & technology','IT nna teknolooji','አይቲ እና ቴክኖሎጂ','💻'],
+ ['legal','Legal services','Seera owaante','የሕግ አገልግሎት','⚖️'],
+ ['transport','Transport','Garbaama','ትራንስፖርት','🚌'],
+ ['manufacturing','Manufacturing & supply','Uurrisate nna soorimma','ማምረት እና አቅርቦት','🏭'],
+ ['other','Other','Hara','ሌሎች','✦']
+];
 var DATA={ads:[],plans:[],user:null};var $=function(s){return document.querySelector(s)};var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
 async function api(url,opt){opt=opt||{};opt.credentials='same-origin';opt.headers=Object.assign({'Content-Type':'application/json'},opt.headers||{});var r=await fetch(url,opt),d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Error(d.error||'Request failed');return d}
 async function load(q){try{var d=await api('/api/public'+(q||''));DATA.ads=d.ads||[];DATA.plans=d.plans||[];renderCats(d.categories);renderAds(DATA.ads);renderPlans(DATA.plans)}catch(e){console.error(e);renderAds([])}}
-function renderCats(cats){var a=cats&&cats.length?cats.map(function(x){return [x.id,x.name,x.sa]}):CATS.map(function(x){return x.slice(0,3)});$('#categoryGrid').innerHTML=a.map(function(c){var icon=(CATS.find(function(x){return x[0]===c[0]})||[])[3]||'•';return '<button class="category-card" data-cat="'+esc(c[0])+'"><span class="icon">'+icon+'</span><strong>'+esc(c[1])+'</strong><small>'+esc(c[2])+'</small><b>→</b></button>'}).join('');document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){load('?category='+encodeURIComponent(b.dataset.cat));location.hash='featured'}})}
+function catArt(id,icon){
+  return '<div class="cat-art cat-art-'+esc(id)+'"><span>'+esc(icon)+'</span><i></i><i></i></div>';
+}
+function renderCats(cats){
+  var a=cats&&cats.length?cats.map(function(x){
+    var local=CATS.find(function(c){return c[0]===x.id||c[0]===x[0]});
+    return [x.id||x[0],x.name||x[1],x.sa||x[2],local?local[3]:'',local?local[4]:'✦'];
+  }):CATS;
+  $('#categoryGrid').innerHTML=a.map(function(c){
+    return '<button class="category-card" data-cat="'+esc(c[0])+'">'+
+      catArt(c[0],c[4])+
+      '<div class="cat-copy"><strong>'+esc(c[1])+'</strong><small class="sa-line">SA · '+esc(c[2])+'</small><small class="am-line">AM · '+esc(c[3])+'</small><small class="en-line">EN · '+esc(c[1])+'</small></div>'+
+      '<b class="cat-arrow">→</b></button>';
+  }).join('');
+  document.querySelectorAll('[data-cat]').forEach(function(b){
+    b.onclick=function(){load('?category='+encodeURIComponent(b.dataset.cat));location.hash='featured'}
+  });
+}
 function renderAds(ads){var box=$('#results');if(!ads.length){box.innerHTML='<div class="empty">No active advertisements yet. Be the first local business to publish.</div>';return}box.innerHTML=ads.map(function(a){var img=a.images&&a.images[0]||a.image||'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80';var map=a.mapUrl||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((a.address||'')+' '+(a.city||''));return '<article class="ad-card"><img class="ad-img" src="'+esc(img)+'"><div class="ad-body"><div class="ad-top"><span class="badge">'+esc(a.category)+'</span>'+(a.featured?'<span class="badge gold">FEATURED</span>':'')+'</div><h3>'+esc(a.organization)+'</h3><strong>'+esc(a.title)+'</strong><p>'+esc(a.description).slice(0,180)+(a.description.length>180?'…':'')+'</p><div class="meta">📍 '+esc(a.city)+(a.verified?' · ✓ Verified':'')+'</div><div class="links"><button data-view="'+esc(a.id)+'">View profile</button>'+(a.phone?'<a href="tel:'+esc(a.phone)+'">Call</a>':'')+(a.whatsapp?'<a target="_blank" href="https://wa.me/'+esc(a.whatsapp).replace(/\D/g,'')+'">WhatsApp</a>':'')+'<a target="_blank" href="'+esc(map)+'">Map</a></div></div></article>'}).join('');document.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){profile(b.dataset.view)}})}
 function renderPlans(plans){$('#plans').innerHTML=(plans||[]).map(function(p){return '<div class="plan '+(p.id==='featured'?'featured':'')+'"><h3>'+esc(p.name)+'</h3><div class="price">'+Number(p.price).toLocaleString()+' ETB</div><div class="muted">'+p.days+' days</div><button class="primary fullbtn" data-plan="'+esc(p.id)+'">Choose plan</button></div>'}).join('');document.querySelectorAll('[data-plan]').forEach(function(b){b.onclick=function(){openAd(b.dataset.plan)}})}
 function modal(title,body){$('#modalRoot').innerHTML='<div class="modal-back" id="back"><div class="modal"><button class="close" id="close">×</button><h2>'+title+'</h2>'+body+'</div></div>';$('#close').onclick=closeModal;$('#back').onclick=function(e){if(e.target.id==='back')closeModal()}}function closeModal(){$('#modalRoot').innerHTML=''}
