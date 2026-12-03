@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      AFFINI_HAS_KEYSTORE: ${{ secrets.AFFINI_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,7 +29,7 @@ jobs:
           gradle-version: "8.11"
 
       - name: Prepare release signing
-        if: ${{ secrets.AFFINI_KEYSTORE_BASE64 != '' }}
+        if: env.AFFINI_HAS_KEYSTORE == 'true'
         shell: bash
         env:
           KEYSTORE_B64: ${{ secrets.AFFINI_KEYSTORE_BASE64 }}
@@ -52,7 +54,7 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
 
       - name: Verify release AAB signature
-        if: ${{ secrets.AFFINI_KEYSTORE_BASE64 != '' }}
+        if: env.AFFINI_HAS_KEYSTORE == 'true'
         shell: bash
         run: |
           jarsigner -verify -verbose -certs android/app/build/outputs/bundle/release/app-release.aab | grep -E "jar verified|s ="
