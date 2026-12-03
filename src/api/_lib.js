@@ -13,7 +13,7 @@ async function body(req){return new Promise((resolve,reject)=>{let x="";req.on("
 function id(p){return p+crypto.randomBytes(8).toString("hex")}
 function hash(p){return crypto.createHash("sha256").update(String(p)).digest("hex")}
 function safeUser(u){if(!u)return null;const {password,...x}=u;return x}
-function cookie(v,maxAge){return SESSION+"="+v+"; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age="+maxAge}
+function cookie(v,maxAge){return SESSION+"="+v+"; Path=/; HttpOnly; SameSite=None; Secure; Max-Age="+maxAge}
 function token(u){return Buffer.from(JSON.stringify({id:u.id,role:u.role,email:u.email,exp:Date.now()+7*864e5})).toString("base64url")}
 function session(req){const h=req.headers.cookie||"";const m=h.match(new RegExp("(?:^|;\\s*)"+SESSION+"=([^;]+)"));if(!m)return null;try{const x=JSON.parse(Buffer.from(m[1],"base64url").toString());return x.exp>Date.now()?x:null}catch(e){return null}}
 function currentUser(s,req){const ss=session(req);return ss&&s.users.find(u=>u.id===ss.id)||null}
