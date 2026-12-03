@@ -25,9 +25,37 @@ jobs:
         with:
           gradle-version: "8.11"
 
+      - name: Prepare release signing
+        if: ${{ secrets.AFFINI_KEYSTORE_BASE64 != '' }}
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.AFFINI_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AFFINI_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AFFINI_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AFFINI_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          echo "$KEYSTORE_B64" | base64 --decode > "${{ github.workspace }}/affini-upload-keystore.jks"
+          test -s "${{ github.workspace }}/affini-upload-keystore.jks"
+
       - name: Build debug APK and release AAB
         working-directory: android
+        env:
+          AFFINI_KEYSTORE_PATH: ${{ github.workspace }}/affini-upload-keystore.jks
+          AFFINI_KEYSTORE_PASSWORD: ${{ secrets.AFFINI_KEYSTORE_PASSWORD }}
+          AFFINI_KEY_ALIAS: ${{ secrets.AFFINI_KEY_ALIAS }}
+          AFFINI_KEY_PASSWORD: ${{ secrets.AFFINI_KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
+
+      - name: Verify release AAB signature
+        if: ${{ secrets.AFFINI_KEYSTORE_BASE64 != '' }}
+        shell: bash
+        run: |
+          jarsigner -verify -verbose -certs android/app/build/outputs/bundle/release/app-release.aab | grep -E "jar verified|s ="
+          test -s android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
