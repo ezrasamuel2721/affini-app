@@ -1,10 +1,1 @@
-const {state,json,CATS,PLANS}=require("./_lib");
-module.exports=async(req,res)=>{try{const s=await state();if(req.method!=="GET")return json(res,405,{error:"Method not allowed"});
-const now=Date.now();s.ads=s.ads.filter(a=>!a.expiresAt||new Date(a.expiresAt).getTime()>now||a.status!=="published");
-const q=String(req.query?.q||"").toLowerCase().trim(),cat=String(req.query?.category||"").toLowerCase(),city=String(req.query?.city||"").toLowerCase().trim();
-let ads=s.ads.filter(a=>a.status==="published"&&(!a.expiresAt||new Date(a.expiresAt).getTime()>now));
-if(q)ads=ads.filter(a=>[a.organization,a.title,a.description,a.city,a.category].join(" ").toLowerCase().includes(q));
-if(cat)ads=ads.filter(a=>a.category===cat);
-if(city)ads=ads.filter(a=>a.city.toLowerCase().includes(city));
-ads.sort((a,b)=>(Number(b.featured)-Number(a.featured))||new Date(b.publishedAt||b.createdAt)-new Date(a.publishedAt||a.createdAt));
-return json(res,200,{ads,categories:CATS.map(([id,name,sa])=>({id,name,sa})),plans:PLANS,site:s.settings})}catch(e){return json(res,500,{error:"Public data unavailable"})}};
+const {state,json,CATS,PLANS}=require("./_lib");module.exports=async(req,res)=>{try{if(req.method!=="GET")return json(res,405,{error:"Method not allowed"});const s=await state(),now=Date.now(),q=String(req.query?.q||"").trim().toLowerCase(),cat=String(req.query?.category||""),city=String(req.query?.city||"").trim().toLowerCase();let ads=s.ads.filter(function(a){return a.status==="published"&&(!a.expiresAt||new Date(a.expiresAt).getTime()>now)});if(q)ads=ads.filter(function(a){return [a.organization,a.title,a.description,a.city,a.category].join(" ").toLowerCase().includes(q)});if(cat)ads=ads.filter(function(a){return a.category===cat});if(city)ads=ads.filter(function(a){return String(a.city||"").toLowerCase().includes(city)});ads.sort(function(a,b){return Number(b.featured)-Number(a.featured)||new Date(b.publishedAt||b.createdAt)-new Date(a.publishedAt||a.createdAt)});return json(res,200,{ads:ads,categories:CATS.map(function(c){return {id:c[0],name:c[1],sa:c[2]}}),plans:PLANS,site:s.settings})}catch(e){return json(res,500,{error:"Public data unavailable"})}};
