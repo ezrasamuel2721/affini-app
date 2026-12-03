@@ -13,3 +13,13 @@ img,svg,video,canvas{max-width:100%}
 .hero form{width:100%;min-width:0}
 .hero input,.hero select{max-width:100%}
 @media(max-width:560px){.site-header{height:auto;min-height:68px;padding-top:8px;padding-bottom:8px}.brand{min-width:0;font-size:22px}.actions{max-width:100%;justify-content:flex-end}.hero h1{letter-spacing:-2px;font-size:clamp(40px,13vw,62px)}.section h2{font-size:28px}.modal{max-width:calc(100vw - 24px);padding:20px}.modal-back{padding:12px}}
+
+/* Mobile search stability: keep the Search control inside the viewport in installed WebView/PWA layouts. */
+#searchForm{width:100%;max-width:850px;min-width:0;overflow:hidden}
+#searchForm input,#searchForm select,#searchForm button{box-sizing:border-box;min-width:0;max-width:100%}
+#searchForm button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:560px){
+  #searchForm{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:6px;overflow:hidden}
+  #searchForm input,#searchForm select,#searchForm button{width:100%;min-width:0;max-width:100%}
+  #searchForm select{border-left:0;border-top:1px solid #e1ebe7}
+}
