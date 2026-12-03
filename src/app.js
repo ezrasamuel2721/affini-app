@@ -103,3 +103,10 @@ $('#searchForm').onsubmit=function(e){e.preventDefault();var p=new URLSearchPara
   }
 }
 $('#signin').onclick=function(){if(!DATA.user)return auth();if(DATA.user.role==='admin')return adminPanel();return dashboard()};$('#post').onclick=function(){openAd('starter')};$('#year').textContent=new Date().getFullYear();me();load();
+document.querySelectorAll('.lang-btn').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.lang-btn').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');
+    document.documentElement.lang=b.dataset.lang==='am'?'am':(b.dataset.lang==='sa'?'sa':'en');
+  };
+});
