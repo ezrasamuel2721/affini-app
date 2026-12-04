@@ -37,7 +37,7 @@ async function api(url,opt={}){
  const r=await fetch(url,opt);let d={};try{d=await r.json()}catch{}
  if(!r.ok)throw Error(d.error||"Request failed");return d;
 }
-function esc(x){return String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",\"":"&quot;","'":"&#39;"}[m]))}
+function esc(x){return String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 async function me(){const d=await api("/api/auth",{method:"POST",body:JSON.stringify({action:"me"})});return d.user}
 function toggle(){lang=lang==="en"?"am":"en";localStorage.setItem("affini-admin-lang",lang);location.reload()}
 
