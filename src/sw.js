@@ -1,4 +1,4 @@
-const CACHE="affini-shell-v1";
+const CACHE="affini-shell-v2";
 const SHELL=["/","/index.html","/styles.css?v=20261203-4","/app.js?v=20261203-4","/manifest.webmanifest","/affini-icon.svg"];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -12,6 +12,7 @@ self.addEventListener("fetch",event=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin) return;
   if(url.pathname.startsWith("/api/")) return;
+  if(url.pathname==="/admin" || url.pathname==="/admin/" || url.pathname.startsWith("/admin/")) return;
   event.respondWith(
     caches.match(req).then(cached=>cached||fetch(req).then(res=>{
       const copy=res.clone();
